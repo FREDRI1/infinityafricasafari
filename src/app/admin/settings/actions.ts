@@ -17,6 +17,46 @@ import { operationalSettingsSchema } from "@/lib/operational-settings";
 import { maintenanceSettingsSchema } from "@/lib/maintenance-settings";
 import { prisma } from "@/lib/prisma";
 import { isAdminMediaSource } from "@/lib/admin-media";
+import { footerContactSettingsSchema } from "@/lib/footer-contact-settings";
+
+export async function saveFooterContactSettings(formData: FormData) {
+  const staff = await requireStaffPermission(
+    [StaffRole.SUPER_ADMIN, StaffRole.ADMIN],
+    StaffPermission.SYSTEM_SETTINGS,
+  );
+  const parsed = footerContactSettingsSchema.safeParse({
+    phonePrimary: formData.get("phonePrimary"),
+    phoneSecondary: formData.get("phoneSecondary"),
+    email: formData.get("email"),
+    address: formData.get("address"),
+  });
+  if (!parsed.success) {
+    throw new Error(
+      `Contact details are invalid: ${parsed.error.issues[0]?.message ?? "check the form."}`,
+    );
+  }
+
+  await prisma.$transaction(async (transaction) => {
+    await transaction.websiteSetting.upsert({
+      where: { key: "footerContactSettings" },
+      update: { value: parsed.data },
+      create: { key: "footerContactSettings", value: parsed.data },
+    });
+    await transaction.auditLog.create({
+      data: {
+        actorId: staff.id,
+        action: "FOOTER_CONTACT_SETTINGS_UPDATED",
+        entityType: "WebsiteSetting",
+        entityId: "footerContactSettings",
+        details: { hasEmail: parsed.data.email.length > 0 },
+      },
+    });
+  });
+
+  revalidatePath("/");
+  revalidatePath("/admin/settings");
+  redirect("/admin/settings?contactSaved=1");
+}
 
 export async function saveBrandSettings(formData: FormData) {
   const staff = await requireStaffPermission(

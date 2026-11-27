@@ -9,10 +9,12 @@ import { SiteBrand } from "@/components/site-brand";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { MaintenanceSettings } from "@/lib/maintenance-settings";
+import type { FooterContactSettings } from "@/lib/footer-contact-settings";
 
 type SiteChromeProps = {
   children: React.ReactNode;
   branding: { name: string; tagline: string; logoUrl: string };
+  footerContact: FooterContactSettings;
   maintenance: MaintenanceSettings & { backgroundImageUrl: string };
   canPreviewMarketplace: boolean;
 };
@@ -20,6 +22,7 @@ type SiteChromeProps = {
 export function SiteChrome({
   children,
   branding,
+  footerContact,
   maintenance,
   canPreviewMarketplace,
 }: SiteChromeProps) {
@@ -80,7 +83,7 @@ export function SiteChrome({
       <MarketplaceClickTracker />
       <SiteHeader branding={branding} />
       {children}
-      <SiteFooter branding={branding} />
+      <SiteFooter branding={branding} contact={footerContact} />
     </>
   );
 }

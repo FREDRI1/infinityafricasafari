@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { SiteBrand } from "@/components/site-brand";
+import type { FooterContactSettings } from "@/lib/footer-contact-settings";
 
 export function SiteFooter({
   branding,
+  contact,
 }: {
   branding: { name: string; tagline: string; logoUrl: string };
+  contact: FooterContactSettings;
 }) {
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(
     /\D/g,
@@ -24,6 +27,32 @@ export function SiteFooter({
             mind and our team will help shape the journey.
           </p>
         </div>
+        <section className="footer-contact" aria-labelledby="footer-contact-heading">
+          <h2 id="footer-contact-heading">Contact Us</h2>
+          <div className="footer-contact-items">
+            {[contact.phonePrimary, contact.phoneSecondary].filter(Boolean).map((phone) => {
+              const dialable = phone.replace(/[^\d+]/g, "");
+              return (
+                <a href={`tel:${dialable}`} key={phone}>
+                  <Phone size={15} aria-hidden="true" />
+                  <span>{phone}</span>
+                </a>
+              );
+            })}
+            {contact.email && (
+              <a href={`mailto:${contact.email}`}>
+                <Mail size={15} aria-hidden="true" />
+                <span>{contact.email}</span>
+              </a>
+            )}
+            {contact.address && (
+              <div className="footer-contact-address">
+                <MapPin size={15} aria-hidden="true" />
+                <span>{contact.address}</span>
+              </div>
+            )}
+          </div>
+        </section>
         <div className="footer-links">
           <div>
             <span className="footer-label">Discover</span>

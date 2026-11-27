@@ -3,6 +3,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { SiteChrome } from "@/components/site-chrome";
 import { canPreviewMarketplace } from "@/lib/admin";
 import { getBrandSettings } from "@/lib/brand-settings";
+import { getFooterContactSettings } from "@/lib/footer-contact-settings";
 import { getMaintenanceSettings } from "@/lib/maintenance-settings";
 import { getPublicMediaUrl } from "@/lib/media-storage";
 import "./globals.css";
@@ -63,10 +64,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [maintenance, canPreview, branding] = await Promise.all([
+  const [maintenance, canPreview, branding, footerContact] = await Promise.all([
     getMaintenanceSettings(),
     canPreviewMarketplace(),
     getBrandSettings(),
+    getFooterContactSettings(),
   ]);
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
@@ -77,6 +79,7 @@ export default async function RootLayout({
             tagline: branding.tagline,
             logoUrl: branding.logo ? getPublicMediaUrl(branding.logo) : "",
           }}
+          footerContact={footerContact}
           maintenance={{
             ...maintenance,
             backgroundImageUrl: getPublicMediaUrl(maintenance.backgroundImage),

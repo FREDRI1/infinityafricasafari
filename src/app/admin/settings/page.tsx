@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { AdminTopbar } from "@/components/admin-topbar";
 import {
+  saveFooterContactSettings,
   saveMaintenanceSettings,
   saveOperationalSettings,
 } from "@/app/admin/settings/actions";
@@ -17,6 +18,7 @@ import { AdminHeroSettings } from "@/components/admin-hero-settings";
 import { requireStaffPermission } from "@/lib/admin";
 import { getAdminMediaChoices } from "@/lib/admin-media";
 import { getBrandSettings } from "@/lib/brand-settings";
+import { getFooterContactSettings } from "@/lib/footer-contact-settings";
 import { getHeroConfig } from "@/lib/hero-config";
 import { getOperationalSettings } from "@/lib/operational-settings";
 import { getMaintenanceSettings } from "@/lib/maintenance-settings";
@@ -36,6 +38,7 @@ export default async function AdminSettingsPage({
     brandSaved?: string;
     heroSaved?: string;
     maintenanceSaved?: string;
+    contactSaved?: string;
   }>;
 }) {
   const staff = await requireStaffPermission(
@@ -50,6 +53,7 @@ export default async function AdminSettingsPage({
     videoChoices,
     maintenance,
     branding,
+    footerContact,
   ] = await Promise.all([
     getOperationalSettings(),
     searchParams,
@@ -58,6 +62,7 @@ export default async function AdminSettingsPage({
     getAdminMediaChoices({ mediaType: "video" }),
     getMaintenanceSettings(),
     getBrandSettings(),
+    getFooterContactSettings(),
   ]);
 
   return (
@@ -67,7 +72,7 @@ export default async function AdminSettingsPage({
         <div>
           <span className="eyebrow">System administration</span>
           <h1>Settings</h1>
-          <p>Manage your website identity, homepage presentation, and booking operations.</p>
+          <p>Manage your website identity, footer contact details, homepage presentation, and booking operations.</p>
         </div>
       </header>
 
@@ -83,6 +88,12 @@ export default async function AdminSettingsPage({
           Marketplace access settings have been saved.
         </p>
       )}
+      {params.contactSaved === "1" && (
+        <p className="settings-saved" role="status">
+          <CheckCircle2 size={17} aria-hidden="true" />
+          Footer contact details have been saved.
+        </p>
+      )}
 
       <AdminBrandSettings
         mediaChoices={mediaChoices}
@@ -96,6 +107,40 @@ export default async function AdminSettingsPage({
         saved={params.heroSaved === "1"}
         videoChoices={videoChoices}
       />
+
+      <section className="settings-panel" aria-labelledby="footer-contact-title">
+        <div className="settings-panel-heading">
+          <span className="settings-panel-icon"><Settings2 size={20} /></span>
+          <div>
+            <span className="analytics-kicker">Public website</span>
+            <h2 id="footer-contact-title">Footer contact details</h2>
+          </div>
+        </div>
+        <p className="settings-panel-description">
+          These details appear in the Contact Us section of the public site footer.
+        </p>
+        <form action={saveFooterContactSettings} className="settings-form">
+          <label className="settings-field">
+            <span>Primary phone</span>
+            <input autoComplete="tel" defaultValue={footerContact.phonePrimary} maxLength={40} name="phonePrimary" />
+          </label>
+          <label className="settings-field">
+            <span>Secondary phone</span>
+            <input autoComplete="tel" defaultValue={footerContact.phoneSecondary} maxLength={40} name="phoneSecondary" />
+          </label>
+          <label className="settings-field">
+            <span>Contact email</span>
+            <input autoComplete="email" defaultValue={footerContact.email} maxLength={254} name="email" type="email" />
+          </label>
+          <label className="settings-field">
+            <span>Office address</span>
+            <textarea autoComplete="street-address" defaultValue={footerContact.address} maxLength={300} name="address" rows={3} />
+          </label>
+          <button className="button button-dark settings-submit" type="submit">
+            Save contact details
+          </button>
+        </form>
+      </section>
 
       <section className="settings-panel" aria-labelledby="marketplace-access-title">
         <div className="settings-panel-heading">
